@@ -1,0 +1,225 @@
+@import "tailwindcss";
+
+/*
+  Design tokens. Colours come from the selected theme preset (src/lib/theme.ts),
+  injected as CSS variables by the root layout; the values below are the
+  default "espresso" preset so the page is styled even before data loads.
+
+  Shape system: cards & sheets 20px, inputs 12px, buttons and chips fully round.
+*/
+
+:root {
+  --bg: #f3ebdf;
+  --surface: #fbf7f1;
+  --surface-2: #eadfcf;
+  --ink: #261a12;
+  --ink-2: #68543f;
+  --line: #dccbb5;
+  --accent: #8a4d24;
+  --accent-soft: #eddcc8;
+  --primary: #2b1d14;
+  --primary-ink: #f6eee3;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15100c;
+    --surface: #1e1712;
+    --surface-2: #2a2019;
+    --ink: #f2e8db;
+    --ink-2: #bca792;
+    --line: #3a2d23;
+    --accent: #dba26b;
+    --accent-soft: #38281c;
+    --primary: #dba26b;
+    --primary-ink: #1a120c;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-primary: var(--primary);
+  --color-primary-ink: var(--primary-ink);
+  /* Always-dark tones for photography overlays (hero, lightbox). */
+  --color-night: #120d0a;
+  --color-cream: #f6eee3;
+
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-display: var(--font-heading), var(--font-body), system-ui, sans-serif;
+
+  --radius-card: 1.25rem;
+  --radius-field: 0.75rem;
+
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --shadow-soft: 0 1px 2px rgb(38 26 18 / 0.06), 0 8px 24px -12px rgb(38 26 18 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(38 26 18 / 0.06), 0 18px 40px -16px rgb(38 26 18 / 0.28);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5.5rem;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  /* Inputs at 16px+ so iOS Safari doesn't zoom on focus. */
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+
+  button,
+  [role="button"],
+  a {
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+  }
+
+  img {
+    -webkit-user-drag: none;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+}
+
+@layer components {
+  /* Press feedback for anything pressable. */
+  .pressable {
+    transition: transform 160ms var(--ease-out-strong), background-color 160ms ease, color 160ms ease,
+      border-color 160ms ease, opacity 160ms ease;
+  }
+  .pressable:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .skeleton {
+    background: linear-gradient(90deg, var(--surface-2) 0%, color-mix(in oklab, var(--surface-2), var(--surface) 55%) 50%, var(--surface-2) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s ease-in-out infinite;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .safe-bottom {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+}
+
+/* Entrance used for staggered lists and the hero. Pure CSS so it runs before hydration. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.rise-in {
+  animation: rise-in 420ms var(--ease-out-strong) both;
+  animation-delay: calc(var(--i, 0) * 45ms + var(--base-delay, 0ms));
+}
+
+@keyframes settle {
+  from {
+    transform: scale(1.06);
+  }
+}
+
+/*
+  Scroll reveal: CSS scroll-driven animation, so nothing waits on JavaScript and
+  browsers without support simply show the content. Short range so text is
+  fully legible long before it reaches the middle of the screen.
+*/
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* Content that animates in on scroll stays visible without JavaScript. */
+@media (scripting: none) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+  .pressable:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+}
